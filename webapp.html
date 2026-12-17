@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Challenge the computer to a dice battle.">
+    <title>Dice Battle</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #f2f5fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        main {
+            width: min(100%, 720px);
+            padding: clamp(24px, 5vw, 48px);
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 20px 60px rgb(30 50 90 / 10%);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 6vw, 3rem);
+            letter-spacing: -0.04em;
+        }
+
+        .intro {
+            margin: 10px 0 28px;
+            color: #64748b;
+        }
+
+        .players {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .player-card {
+            min-width: 0;
+            padding: 20px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            background: #f8faff;
+        }
+
+        .player-card h2 {
+            overflow: hidden;
+            margin: 0 0 4px;
+            font-size: 1.1rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .score {
+            margin: 0 0 14px;
+            color: #5b52d6;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .die {
+            width: 112px;
+            height: 112px;
+            margin: 0 auto;
+            padding: 18px;
+            display: grid;
+            grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+            gap: 5px;
+            align-items: center;
+            justify-items: center;
+            border: 1px solid #e3e7ef;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 5px 12px rgb(30 50 90 / 8%);
+        }
+
+        .pip {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #293451;
+            opacity: 0;
+        }
+
+        .pip.visible {
+            opacity: 1;
+        }
+
+        .player-name-label {
+            display: block;
+            margin: 20px 0 7px;
+            color: #64748b;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            color: inherit;
+            font: inherit;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #a5b4fc;
+            outline-offset: 3px;
+        }
+
+        .result {
+            min-height: 1.6em;
+            margin: 24px 0 18px;
+            color: #4241a8;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        button {
+            min-height: 46px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 12px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .roll-button {
+            color: #fff;
+            background: #5146d8;
+        }
+
+        .roll-button:hover {
+            background: #4035c2;
+        }
+
+        .reset-button {
+            color: #334155;
+            background: #e9edf5;
+        }
+
+        .reset-button:hover {
+            background: #dce3ee;
+        }
+
+        .round-count {
+            margin: 18px 0 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 440px) {
+            body {
+                padding: 14px;
+            }
+
+            main {
+                padding: 24px 16px;
+            }
+
+            .players {
+                gap: 9px;
+            }
+
+            .player-card {
+                padding: 16px 8px;
+            }
+
+            .die {
+                width: 88px;
+                height: 88px;
+                padding: 13px;
+            }
+
+            .pip {
+                width: 11px;
+                height: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Dice Battle</h1>
+        <p class="intro">Roll against the computer. Highest roll wins the round!</p>
+
+        <section class="players" aria-label="Players and scores">
+            <article class="player-card">
+                <h2 id="player-label">Player 1</h2>
+                <p class="score">Wins: <span id="player-score">0</span></p>
+                <div class="die" id="player-die" role="img" aria-label="Your die has not been rolled">
+                    <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                    <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                    <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                </div>
+                <label class="player-name-label" for="player-name">Your name</label>
+                <input id="player-name" type="text" maxlength="20" value="Player 1" autocomplete="given-name">
+            </article>
+
+            <article class="player-card">
+                <h2>Computer</h2>
+                <p class="score">Wins: <span id="computer-score">0</span></p>
+                <div class="die" id="computer-die" role="img" aria-label="The computer's die has not been rolled">
+                    <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                    <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                    <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                </div>
+                <p class="round-count">Ready to roll</p>
+            </article>
+        </section>
+
+        <p class="result" id="round-result" aria-live="polite">Ready? Roll the dice to start.</p>
+        <div class="actions">
+            <button class="roll-button" id="roll-button" type="button">Roll dice</button>
+            <button class="reset-button" id="reset-button" type="button">Reset game</button>
+        </div>
+        <p class="round-count">Rounds played: <span id="round-number">0</span></p>
+    </main>
+
+    <script>
+        const playerNameInput = document.getElementById("player-name");
+        const playerLabel = document.getElementById("player-label");
+        const playerDie = document.getElementById("player-die");
+        const computerDie = document.getElementById("computer-die");
+        const playerScoreDisplay = document.getElementById("player-score");
+        const computerScoreDisplay = document.getElementById("computer-score");
+        const roundResult = document.getElementById("round-result");
+        const roundNumberDisplay = document.getElementById("round-number");
+
+        const pipPatterns = {
+            1: [4],
+            2: [0, 8],
+            3: [0, 4, 8],
+            4: [0, 2, 6, 8],
+            5: [0, 2, 4, 6, 8],
+            6: [0, 3, 6, 2, 5, 8]
+        };
+
+        let playerWins = 0;
+        let computerWins = 0;
+        let roundsPlayed = 0;
+
+        function rollDie() {
+            return Math.floor(Math.random() * 6) + 1;
+        }
+
+        function showDie(dieElement, value, playerDescription) {
+            const visiblePips = pipPatterns[value];
+            dieElement.querySelectorAll(".pip").forEach((pip, index) => {
+                pip.classList.toggle("visible", visiblePips.includes(index));
+            });
+            dieElement.setAttribute("aria-label", `${playerDescription} rolled ${value}`);
+        }
+
+        function getPlayerName() {
+            return playerNameInput.value.trim() || "Player 1";
+        }
+
+        playerNameInput.addEventListener("input", () => {
+            playerLabel.textContent = getPlayerName();
+        });
+
+        document.getElementById("roll-button").addEventListener("click", () => {
+            const playerRoll = rollDie();
+            const computerRoll = rollDie();
+            const playerName = getPlayerName();
+
+            roundsPlayed += 1;
+            showDie(playerDie, playerRoll, playerName);
+            showDie(computerDie, computerRoll, "The computer");
+
+            if (playerRoll > computerRoll) {
+                playerWins += 1;
+                roundResult.textContent = `${playerName} wins this round! (${playerRoll} to ${computerRoll})`;
+            } else if (computerRoll > playerRoll) {
+                computerWins += 1;
+                roundResult.textContent = `The computer wins this round! (${computerRoll} to ${playerRoll})`;
+            } else {
+                roundResult.textContent = `It's a tie! Both rolled ${playerRoll}.`;
+            }
+
+            playerScoreDisplay.textContent = playerWins;
+            computerScoreDisplay.textContent = computerWins;
+            roundNumberDisplay.textContent = roundsPlayed;
+        });
+
+        document.getElementById("reset-button").addEventListener("click", () => {
+            playerWins = 0;
+            computerWins = 0;
+            roundsPlayed = 0;
+            playerScoreDisplay.textContent = "0";
+            computerScoreDisplay.textContent = "0";
+            roundNumberDisplay.textContent = "0";
+            roundResult.textContent = "Ready? Roll the dice to start.";
+            playerDie.querySelectorAll(".pip").forEach((pip) => pip.classList.remove("visible"));
+            playerDie.setAttribute("aria-label", "Your die has not been rolled");
+            computerDie.querySelectorAll(".pip").forEach((pip) => pip.classList.remove("visible"));
+            computerDie.setAttribute("aria-label", "The computer's die has not been rolled");
+        });
+    </script>
+</body>
+</html>
